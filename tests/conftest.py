@@ -5,10 +5,9 @@ No live network is used anywhere in this test suite.
 
 from __future__ import annotations
 
-import json
 import os
 import sys
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable
 
 import httpx
 import pytest
@@ -25,8 +24,8 @@ BASE_URL = "https://api.safereel.test"
 
 def json_response(
     status: int,
-    body: Dict[str, Any],
-    headers: Optional[Dict[str, str]] = None,
+    body: dict[str, Any],
+    headers: dict[str, str] | None = None,
 ) -> httpx.Response:
     return httpx.Response(
         status,
@@ -35,7 +34,9 @@ def json_response(
     )
 
 
-def error_body(code: str, message: str = "boom", retry_after: Any = None) -> Dict[str, Any]:
+def error_body(
+    code: str, message: str = "boom", retry_after: Any = None
+) -> dict[str, Any]:
     return {"error": {"code": code, "message": message, "retry_after": retry_after}}
 
 
@@ -43,9 +44,11 @@ class MockAPI:
     """Records requests and dispatches them to a test-supplied handler."""
 
     def __init__(self) -> None:
-        self.requests: List[httpx.Request] = []
+        self.requests: list[httpx.Request] = []
         self.handler: Callable[[httpx.Request], httpx.Response] = (
-            lambda request: json_response(500, error_body("submit_failed", "no handler set"))
+            lambda request: json_response(
+                500, error_body("submit_failed", "no handler set")
+            )
         )
 
     def handle(self, request: httpx.Request) -> httpx.Response:
@@ -75,11 +78,11 @@ def client(api: MockAPI) -> safereel.Client:
 
 
 @pytest.fixture()
-def sleeps() -> List[float]:
+def sleeps() -> list[float]:
     return []
 
 
-def make_sequencer(responses: List[Any]) -> Callable[[httpx.Request], httpx.Response]:
+def make_sequencer(responses: list[Any]) -> Callable[[httpx.Request], httpx.Response]:
     """Handler that pops one queued response per request.
 
     Items may be httpx.Response instances or exceptions to raise (for

@@ -11,7 +11,7 @@ import random
 import threading
 import time
 import uuid
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable
 
 import httpx
 
@@ -62,17 +62,17 @@ class Client:
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
+        api_key: str | None = None,
         *,
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = 30.0,
         max_attempts: int = 3,
-        http_client: Optional[httpx.Client] = None,
+        http_client: httpx.Client | None = None,
     ) -> None:
         resolved_key = api_key or os.environ.get("SAFEREEL_API_KEY")
         if not resolved_key:
             raise ValueError(
-                "no API key: pass api_key= or set the SAFEREEL_API_KEY environment variable"
+                "no API key: pass api_key= or set SAFEREEL_API_KEY in the environment"
             )
         if max_attempts < 1:
             raise ValueError("max_attempts must be >= 1")
@@ -97,7 +97,7 @@ class Client:
         """Close the underlying HTTP connection pool."""
         self._http.close()
 
-    def __enter__(self) -> "Client":
+    def __enter__(self) -> Client:
         return self
 
     def __exit__(self, *exc_info: object) -> None:
@@ -136,9 +136,9 @@ class Client:
     def submit_video(
         self,
         url: str,
-        webhook_url: Optional[str] = None,
+        webhook_url: str | None = None,
         *,
-        idempotency_key: Optional[str] = None,
+        idempotency_key: str | None = None,
     ) -> VideoSubmission:
         """Submit a video for async scanning by public URL (``POST /v1/videos``).
 
@@ -160,7 +160,7 @@ class Client:
         Returns:
             A :class:`VideoSubmission` with the job id and webhook secret.
         """
-        body: Dict[str, Any] = {"url": url}
+        body: dict[str, Any] = {"url": url}
         if webhook_url is not None:
             body["webhook_url"] = webhook_url
         key = idempotency_key if idempotency_key is not None else str(uuid.uuid4())
@@ -186,7 +186,7 @@ class Client:
         video_id: str,
         *,
         timeout: float = 600.0,
-        cancel_event: Optional[threading.Event] = None,
+        cancel_event: threading.Event | None = None,
         initial_interval: float = 2.0,
         max_interval: float = 5.0,
     ) -> VideoJob:
@@ -251,11 +251,11 @@ class Client:
         path: str,
         *,
         auth: bool = True,
-        content: Optional[bytes] = None,
-        json: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None,
+        content: bytes | None = None,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> httpx.Response:
-        request_headers: Dict[str, str] = {"User-Agent": USER_AGENT}
+        request_headers: dict[str, str] = {"User-Agent": USER_AGENT}
         if auth:
             request_headers["Authorization"] = f"Bearer {self._api_key}"
         if headers:
@@ -309,7 +309,7 @@ class Client:
         return random.uniform(0.5 * delay, delay)
 
     @staticmethod
-    def _decode(resp: httpx.Response) -> Dict[str, Any]:
+    def _decode(resp: httpx.Response) -> dict[str, Any]:
         try:
             data = resp.json()
         except json.JSONDecodeError as exc:

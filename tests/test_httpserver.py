@@ -23,9 +23,17 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         type(self).seen_headers = dict(self.headers)
         if self.path == "/v1/status":
-            self._send(200, {"status": "ok", "load": "normal", "version": "0.1.0", "uptime_s": 1})
+            self._send(
+                200,
+                {"status": "ok", "load": "normal",
+                 "version": "0.1.0", "uptime_s": 1},
+            )
         else:
-            self._send(404, {"error": {"code": "not_found", "message": "nope", "retry_after": None}})
+            self._send(
+                404,
+                {"error": {"code": "not_found", "message": "nope",
+                           "retry_after": None}},
+            )
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -45,7 +53,11 @@ class _Handler(BaseHTTPRequestHandler):
                 },
             )
         else:
-            self._send(404, {"error": {"code": "not_found", "message": "nope", "retry_after": None}})
+            self._send(
+                404,
+                {"error": {"code": "not_found", "message": "nope",
+                           "retry_after": None}},
+            )
 
     def _send(self, status, obj):
         payload = json.dumps(obj).encode()

@@ -8,7 +8,11 @@ import json
 
 import pytest
 
-from safereel import WebhookVerificationError, parse_webhook_event, verify_webhook_signature
+from safereel import (
+    WebhookVerificationError,
+    parse_webhook_event,
+    verify_webhook_signature,
+)
 
 SECRET = "7bba1544c9ed359ac8195cb0eeaa9e6f"
 BODY = json.dumps(

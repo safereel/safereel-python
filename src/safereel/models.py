@@ -8,17 +8,17 @@ response fields are ignored, and missing optional fields fall back to
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any
 
 __all__ = ["CheckResult", "VideoSubmission", "VideoJob", "ServiceStatus"]
 
 
-def _opt_str(data: Dict[str, Any], key: str) -> Optional[str]:
+def _opt_str(data: dict[str, Any], key: str) -> str | None:
     value = data.get(key)
     return value if isinstance(value, str) else None
 
 
-def _opt_float(data: Dict[str, Any], key: str) -> Optional[float]:
+def _opt_float(data: dict[str, Any], key: str) -> float | None:
     value = data.get(key)
     return float(value) if isinstance(value, (int, float)) else None
 
@@ -35,7 +35,7 @@ class CheckResult:
     processing_ms: int
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CheckResult":
+    def from_dict(cls, data: dict[str, Any]) -> CheckResult:
         return cls(
             id=str(data.get("id", "")),
             verdict=str(data.get("verdict", "")),
@@ -56,10 +56,10 @@ class VideoSubmission:
 
     id: str
     status: str
-    webhook_secret: Optional[str]
+    webhook_secret: str | None
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "VideoSubmission":
+    def from_dict(cls, data: dict[str, Any]) -> VideoSubmission:
         return cls(
             id=str(data.get("id", "")),
             status=str(data.get("status", "")),
@@ -78,11 +78,11 @@ class VideoJob:
 
     id: str
     status: str
-    verdict: Optional[str]
+    verdict: str | None
     frames: int
     flagged: int
-    duration_s: Optional[float]
-    error: Optional[str]
+    duration_s: float | None
+    error: str | None
 
     @property
     def done(self) -> bool:
@@ -90,7 +90,7 @@ class VideoJob:
         return self.status in ("done", "failed")
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "VideoJob":
+    def from_dict(cls, data: dict[str, Any]) -> VideoJob:
         return cls(
             id=str(data.get("id", "")),
             status=str(data.get("status", "")),
@@ -112,7 +112,7 @@ class ServiceStatus:
     uptime_s: float
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ServiceStatus":
+    def from_dict(cls, data: dict[str, Any]) -> ServiceStatus:
         return cls(
             status=str(data.get("status", "")),
             load=str(data.get("load", "")),

@@ -5,10 +5,9 @@ from __future__ import annotations
 import threading
 
 import pytest
+from conftest import json_response, make_sequencer
 
 from safereel import PollingCancelledError, PollingTimeoutError
-
-from conftest import json_response, make_sequencer
 
 JOB_QUEUED = {
     "id": "vid_1",

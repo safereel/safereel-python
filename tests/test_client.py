@@ -7,6 +7,7 @@ import uuid
 
 import httpx
 import pytest
+from conftest import error_body, json_response, make_sequencer
 
 import safereel
 from safereel import (
@@ -24,8 +25,6 @@ from safereel import (
     TransportError,
     UnsupportedMediaError,
 )
-
-from conftest import error_body, json_response, make_sequencer
 
 CHECK_BODY = {
     "id": "chk_27a68debe90e1c57",
@@ -129,7 +128,9 @@ def test_submit_video_idempotency_conflict(api, client):
         409, error_body("idempotency_conflict", "key reused with a different body")
     )
     with pytest.raises(IdempotencyConflictError) as exc_info:
-        client.submit_video("https://cdn.example.com/other.mp4", idempotency_key="order-42")
+        client.submit_video(
+            "https://cdn.example.com/other.mp4", idempotency_key="order-42"
+        )
     err = exc_info.value
     assert err.http_status == 409
     assert err.code == "idempotency_conflict"
@@ -166,7 +167,9 @@ def test_get_video(api, client):
 
 
 def test_get_video_404(api, client):
-    api.handler = lambda req: json_response(404, error_body("not_found", "unknown video id"))
+    api.handler = lambda req: json_response(
+        404, error_body("not_found", "unknown video id")
+    )
     with pytest.raises(NotFoundError) as exc_info:
         client.get_video("vid_nope")
     assert exc_info.value.http_status == 404
@@ -224,7 +227,9 @@ def test_error_mapping(api, client, status, code, exc_type):
 
 def test_unknown_future_code_keeps_raw_code(api, client):
     client._max_attempts = 1
-    api.handler = lambda req: json_response(418, error_body("teapot_v2", "brand new code"))
+    api.handler = lambda req: json_response(
+        418, error_body("teapot_v2", "brand new code")
+    )
     with pytest.raises(ApiError) as exc_info:
         client.get_video("vid_x")
     err = exc_info.value
@@ -234,7 +239,9 @@ def test_unknown_future_code_keeps_raw_code(api, client):
 
 def test_unknown_code_falls_back_to_status_category(api, client):
     client._max_attempts = 1
-    api.handler = lambda req: json_response(429, error_body("future_throttle", "slow down", 3))
+    api.handler = lambda req: json_response(
+        429, error_body("future_throttle", "slow down", 3)
+    )
     with pytest.raises(RateLimitError) as exc_info:
         client.get_video("vid_x")
     assert exc_info.value.code == "future_throttle"
@@ -320,7 +327,7 @@ def test_503_exhaustion_raises_transient_service_error(api, client):
         (413, "payload_too_large"),
         (415, "unsupported_media"),
         (500, "processing_failed"),
-        (503, "weird_unlisted_code"),  # only inference_unavailable/service_starting retry
+        (503, "weird_unlisted_code"),  # only transient 503 codes are retried
     ],
 )
 def test_never_retried_errors(api, client, status, code):

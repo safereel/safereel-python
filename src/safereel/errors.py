@@ -9,7 +9,7 @@ accessible, so new server codes never break parsing.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Type
+from typing import Any
 
 __all__ = [
     "SafereelError",
@@ -46,9 +46,9 @@ class SafereelError(Exception):
         self,
         message: str,
         *,
-        http_status: Optional[int] = None,
-        code: Optional[str] = None,
-        retry_after: Optional[float] = None,
+        http_status: int | None = None,
+        code: str | None = None,
+        retry_after: float | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
@@ -71,7 +71,7 @@ class ApiError(SafereelError):
 
 
 class AuthenticationError(ApiError):
-    """401 ``invalid_key`` / 403 ``turnstile_failed`` — the API key is missing, unknown, or disabled."""
+    """401 ``invalid_key`` / 403 ``turnstile_failed`` — bad or missing API key."""
 
 
 class QuotaError(ApiError):
@@ -87,7 +87,7 @@ class NotFoundError(ApiError):
 
 
 class IdempotencyConflictError(ApiError):
-    """409 ``idempotency_conflict`` — an idempotency key was reused with a different body."""
+    """409 ``idempotency_conflict`` — key reused with a different request body."""
 
 
 class InvalidRequestError(ApiError):
@@ -103,23 +103,23 @@ class UnsupportedMediaError(InvalidRequestError):
 
 
 class ServerError(ApiError):
-    """500 ``processing_failed`` / ``submit_failed`` — server-side failure; never retried."""
+    """500 ``processing_failed`` / ``submit_failed`` — server failure; not retried."""
 
 
 class TransientServiceError(ApiError):
-    """503 ``service_starting`` / ``inference_unavailable`` — capacity is momentarily full; retry shortly."""
+    """503 ``service_starting`` / ``inference_unavailable`` — retry shortly."""
 
 
 class TransportError(SafereelError):
-    """A network-level failure (connection reset, DNS, TLS, timeout) with no HTTP response."""
+    """Network-level failure (reset, DNS, TLS, timeout) with no HTTP response."""
 
 
 class PollingTimeoutError(SafereelError):
-    """:meth:`safereel.Client.wait_for_verdict` exceeded its timeout before a terminal status."""
+    """wait_for_verdict exceeded its timeout before a terminal status."""
 
 
 class PollingCancelledError(SafereelError):
-    """:meth:`safereel.Client.wait_for_verdict` was cancelled via its ``threading.Event``."""
+    """wait_for_verdict was cancelled via its ``threading.Event``."""
 
 
 class WebhookVerificationError(SafereelError):
@@ -127,7 +127,7 @@ class WebhookVerificationError(SafereelError):
 
 
 # Exact matches on the API error code.
-_CODE_MAP: Dict[str, Type[ApiError]] = {
+_CODE_MAP: dict[str, type[ApiError]] = {
     "invalid_request": InvalidRequestError,
     "invalid_key": AuthenticationError,
     "turnstile_failed": AuthenticationError,
@@ -147,7 +147,7 @@ _CODE_MAP: Dict[str, Type[ApiError]] = {
 }
 
 # Fallback by HTTP status for codes this SDK version does not know yet.
-_STATUS_MAP: Dict[int, Type[ApiError]] = {
+_STATUS_MAP: dict[int, type[ApiError]] = {
     400: InvalidRequestError,
     401: AuthenticationError,
     402: QuotaError,
@@ -168,9 +168,9 @@ def error_from_response(http_status: int, body: Any) -> ApiError:
     ``body`` is the already-decoded JSON value; it is handled defensively so a
     non-JSON or differently-shaped body still yields a usable exception.
     """
-    code: Optional[str] = None
+    code: str | None = None
     message = f"SafeReel API error (HTTP {http_status})"
-    retry_after: Optional[float] = None
+    retry_after: float | None = None
 
     if isinstance(body, dict):
         err = body.get("error")
@@ -185,9 +185,11 @@ def error_from_response(http_status: int, body: Any) -> ApiError:
             if isinstance(raw_retry, (int, float)):
                 retry_after = float(raw_retry)
 
-    exc_type: Type[ApiError]
+    exc_type: type[ApiError]
     if code is not None and code in _CODE_MAP:
         exc_type = _CODE_MAP[code]
     else:
         exc_type = _STATUS_MAP.get(http_status, ApiError)
-    return exc_type(message, http_status=http_status, code=code, retry_after=retry_after)
+    return exc_type(
+        message, http_status=http_status, code=code, retry_after=retry_after
+    )

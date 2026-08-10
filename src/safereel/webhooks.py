@@ -13,7 +13,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-from typing import Union
 
 from .errors import WebhookVerificationError
 from .models import VideoJob
@@ -33,7 +32,7 @@ def _is_valid_signature_format(signature_header: str) -> bool:
 
 def verify_webhook_signature(
     raw_body: bytes,
-    signature_header: Union[str, None],
+    signature_header: str | None,
     secret: str,
 ) -> bool:
     """Verify a webhook signature against the exact raw request body.
@@ -53,14 +52,16 @@ def verify_webhook_signature(
         return False
     if not _is_valid_signature_format(signature_header):
         return False
-    expected = hmac.new(secret.encode("utf-8"), bytes(raw_body), hashlib.sha256).hexdigest()
+    expected = hmac.new(
+        secret.encode("utf-8"), bytes(raw_body), hashlib.sha256
+    ).hexdigest()
     provided = signature_header[len(_PREFIX):].lower()
     return hmac.compare_digest(expected, provided)
 
 
 def parse_webhook_event(
     raw_body: bytes,
-    signature_header: Union[str, None],
+    signature_header: str | None,
     secret: str,
 ) -> VideoJob:
     """Verify a webhook signature and parse the payload into a :class:`VideoJob`.
