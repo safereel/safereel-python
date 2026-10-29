@@ -144,10 +144,24 @@ client = safereel.Client(
 )
 ```
 
+## CLI
+
+Installing the package also provides a `safereel` command, so you can script
+checks without writing code. It reads `SAFEREEL_API_KEY` (or `--api-key`) and
+`SAFEREEL_BASE_URL` (or `--base-url`), prints JSON to stdout, and exits 0 on
+success, 1 when a waited-on video job failed, 2 on errors.
+
+```bash
+safereel status                                   # no API key needed
+safereel check frame.jpg --pretty                 # prints the verdict JSON
+safereel submit https://cdn.example.com/movie.mp4 --wait
+safereel poll vid_52271e017ebc44e6
+```
+
 ## Deliberately not included
 
 Browser usage (the API key must stay server-side), the anonymous
-`/v1/demo/check` endpoint, programmatic signup, batching, a CLI, caching, and
+`/v1/demo/check` endpoint, programmatic signup, batching, caching, and
 framework middleware (see `examples/` for a Flask webhook receiver instead).
 
 ## Resources

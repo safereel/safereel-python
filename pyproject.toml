@@ -26,6 +26,9 @@ classifiers = [
 dependencies = ["httpx>=0.24"]
 dynamic = ["version"]
 
+[project.scripts]
+safereel = "safereel.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
@@ -48,7 +51,7 @@ safereel = ["py.typed"]
 testpaths = ["tests"]
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"
 mypy_path = "src"
 packages = ["safereel"]
 warn_unused_ignores = true

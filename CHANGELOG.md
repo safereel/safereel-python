@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.2.0] - 2026-10-29
+
+First release published to PyPI (0.1.0 was tagged on GitHub only).
+
+### Added
+
+- `safereel` command-line interface (`safereel.cli:main`, stdlib argparse
+  only, no new dependencies): `check <image-path>` for synchronous image
+  classification, `submit <video-url> [--webhook-url URL] [--wait]` for async
+  video scans with optional polling until done/failed, `poll <job-id>` for job
+  status, and `status` for the public `/v1/status` endpoint (works without an
+  API key). Global `--api-key` / `--base-url` options fall back to the
+  `SAFEREEL_API_KEY` / `SAFEREEL_BASE_URL` environment variables; `--pretty`
+  indents the JSON output. Exit codes: 0 on success, 1 when a waited-on job
+  failed, 2 on errors (missing key, auth failure, quota, network).
+
 ## [0.1.0] - 2026-08-10
 
 Initial release.
